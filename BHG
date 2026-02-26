@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BHG · Inventario Maquinaria Agrícola</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --bg:        #f4f6f9;
+  --surface:   #ffffff;
+  --surface2:  #f8fafc;
+  --border:    #e1e7ef;
+  --border2:   #cbd5e1;
+  --text:      #0f1923;
+  --text2:     #3d5166;
+  --muted:     #6b8096;
+  --faint:     #a0b4c4;
+
+  --blue:      #1a56db;
+  --blue2:     #1e40af;
+  --blue-lt:   #eff6ff;
+  --blue-md:   #bfdbfe;
+
+  --steel:     #334155;
+  --steel-lt:  #f1f5f9;
+
+  --green:     #059669;
+  --green-lt:  #ecfdf5;
+  --green-md:  #a7f3d0;
+
+  --amber:     #b45309;
+  --amber-lt:  #fffbeb;
+  --amber-md:  #fcd34d;
+
+  --red:       #dc2626;
+  --red-lt:    #fef2f2;
+  --red-md:    #fca5a5;
+  --red-dark:  #991b1b;
+
+  --orange:    #c2410c;
+  --orange-lt: #fff7ed;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ── HEADER */
+.header{
+  background:var(--steel);
+  border-bottom:3px solid var(--blue);
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 12px rgba(0,0,0,0.18)
+}
+.logo-bhg{font-size:1.9rem;font-weight:800;color:#fff;letter-spacing:.08em;line-height:1}
+.logo-bhg span{color:var(--blue-md)}
+.logo-tagline{font-size:.6rem;letter-spacing:.22em;color:#94a3b8;text-transform:uppercase;margin-top:1px}
+
+/* ── BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:8px;
+     font-family:'Outfit',sans-serif;font-weight:600;font-size:.86rem;
+     padding:.58rem 1.1rem;cursor:pointer;transition:all .17s;white-space:nowrap}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue2);box-shadow:0 4px 14px rgba(26,86,219,.3);transform:translateY(-1px)}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover{background:#047857;transform:translateY(-1px)}
+.btn-steel{background:var(--steel);color:#fff}
+.btn-steel:hover{background:#1e293b;transform:translateY(-1px)}
+.btn-ghost{background:transparent;border:1.5px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-lt)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-amber{background:var(--amber);color:#fff}
+.btn-amber:hover{background:#92400e}
+.btn-sm{padding:.38rem .75rem;font-size:.78rem}
+.icon-btn{background:transparent;border:1.5px solid var(--border);border-radius:7px;
+          color:var(--muted);width:32px;height:32px;display:inline-flex;align-items:center;
+          justify-content:center;cursor:pointer;font-size:.75rem;transition:all .17s}
+.icon-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-lt)}
+.icon-btn.red:hover{border-color:var(--red);color:var(--red);background:var(--red-lt)}
+.icon-btn.green:hover{border-color:var(--green);color:var(--green);background:var(--green-lt)}
+
+/* ── INPUTS */
+.inp{background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;
+     color:var(--text);font-family:'Outfit',sans-serif;font-size:.9rem;width:100%;
+     padding:.55rem .9rem;outline:none;transition:border-color .18s,box-shadow .18s}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.1);background:#fff}
+.inp::placeholder{color:var(--faint)}
+textarea.inp{resize:vertical}
+select.inp{cursor:pointer}
+.lbl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+     color:var(--muted);display:block;margin-bottom:5px}
+
+/* ── PANEL */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+
+/* ── STAT CARDS */
+.kcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+       padding:1.1rem 1.3rem;position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.kcard .topbar{position:absolute;top:0;left:0;right:0;height:4px;border-radius:12px 12px 0 0}
+.kcard .klabel{font-size:.68rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.kcard .kval{font-size:2rem;font-weight:800;font-family:'JetBrains Mono',monospace;line-height:1.2;margin-top:3px}
+.kcard .ksub{font-size:.7rem;color:var(--faint);margin-top:2px}
+
+/* ── TABS */
+.tabbar{display:flex;gap:2px;border-bottom:2px solid var(--border);margin-bottom:1.25rem}
+.tbtn{background:transparent;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;
+      color:var(--muted);font-family:'Outfit',sans-serif;font-weight:600;font-size:.86rem;
+      padding:.65rem 1rem;cursor:pointer;transition:all .18s;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.tbtn.on{color:var(--blue);border-bottom-color:var(--blue)}
+.tbtn:hover:not(.on){color:var(--text2)}
+
+/* ── TABLE */
+.tbl{width:100%;border-collapse:collapse}
+.tbl thead th{background:var(--steel-lt);color:var(--muted);font-size:.68rem;font-weight:700;
+              letter-spacing:.13em;text-transform:uppercase;padding:.75rem 1rem;
+              border-bottom:2px solid var(--border);white-space:nowrap}
+.tbl thead th:first-child{border-radius:0}
+.tbl tbody tr{border-bottom:1px solid var(--border);transition:background .13s}
+.tbl tbody tr:last-child{border-bottom:none}
+.tbl tbody tr:hover{background:#f7fafd}
+.tbl td{padding:.72rem 1rem;vertical-align:middle}
+
+/* ── ALERTA ZONA ROJA */
+.tbl tbody tr.zona-roja td:first-child{border-left:3px solid var(--red)}
+.tbl tbody tr.zona-roja{background:rgba(254,242,242,.5)!important}
+.alerta-bar{
+  background:linear-gradient(135deg,var(--red-lt),#fff7f7);
+  border:1.5px solid var(--red-md);border-radius:10px;
+  padding:.9rem 1.2rem;display:flex;align-items:center;gap:.75rem
+}
+.pulse{width:10px;height:10px;background:var(--red);border-radius:50%;flex-shrink:0;
+       animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(220,38,38,.4)}
+                 50%{opacity:.7;box-shadow:0 0 0 6px rgba(220,38,38,0)}}
+
+/* ── BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:.17rem .55rem;border-radius:20px;
+       font-size:.67rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.b-ok{background:var(--green-lt);color:var(--green)}
+.b-low{background:var(--amber-lt);color:var(--amber)}
+.b-red{background:var(--red-lt);color:var(--red);animation:badge-pulse 2s infinite}
+@keyframes badge-pulse{0%,100%{opacity:1}50%{opacity:.65}}
+.b-zero{background:var(--red-lt);color:var(--red-dark);font-weight:900}
+
+/* ── SBAR */
+.sbar-bg{background:var(--border);border-radius:99px;height:5px;width:80px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:99px;transition:width .4s}
+
+/* ── MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(15,25,38,.5);z-index:500;
+       align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+.modal.on{display:flex}
+.mbox{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+      padding:1.75rem;width:93%;box-shadow:0 24px 60px rgba(0,0,0,.16)}
+
+/* ── TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surface);
+       border-left:4px solid var(--green);color:var(--text);font-size:.88rem;font-weight:600;
+       padding:.75rem 1.25rem;border-radius:9px;z-index:9999;
+       transform:translateX(130%);transition:transform .28s cubic-bezier(.22,1,.36,1);
+       box-shadow:0 8px 24px rgba(0,0,0,.12);max-width:320px;display:flex;align-items:center;gap:8px}
+.toast.on{transform:translateX(0)}
+
+/* ── PROVEEDOR CARD */
+.prov-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem}
+
+/* ── SECCION TITLE */
+.sec-t{font-size:.68rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+       color:var(--muted);padding-bottom:.6rem;border-bottom:2px solid var(--border);margin-bottom:1rem}
+
+/* ── EMPTY */
+.empty-st{text-align:center;padding:3.5rem 1rem;color:var(--faint)}
+.empty-st .ico{font-size:2.5rem;margin-bottom:.7rem;opacity:.3}
+.empty-st h3{font-size:.95rem;font-weight:700;color:var(--muted);margin-bottom:.25rem}
+
+/* ── QR WRAP */
+.qr-wrap{background:#fff;border:1px solid var(--border);border-radius:8px;padding:1.2rem;display:inline-block}
+
+/* ── MOVIMIENTO INDICATOR */
+.mov-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+
+/* ── ANIMACIONES */
+@keyframes fadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .22s ease forwards}
+
+/* ── EXCEL EXPORT helper styles (in-code) */
+
+/* ── RESPONSIVE */
+@media(max-width:768px){.dt{display:none!important}.tbtn{font-size:.75rem;padding:.55rem .65rem}}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+
+<!-- ══ HEADER ══ -->
+<header class="header">
+  <div class="max-w-7xl mx-auto px-5 py-3 flex justify-between items-center">
+    <div>
+      <div class="logo-bhg">BH<span>G</span></div>
+      <div class="logo-tagline">Inventario · Maquinaria Agrícola</div>
+    </div>
+    <div class="flex gap-2 items-center">
+      <span class="mono text-xs dt" id="clock" style="color:#94a3b8"></span>
+      <button onclick="exportExcel()" class="btn btn-ghost btn-sm" style="color:#fff;border-color:#475569">
+        <i class="fas fa-file-excel" style="color:#4ade80"></i><span class="dt">Excel</span>
+      </button>
+      <button onclick="exportPDF()" class="btn btn-ghost btn-sm" style="color:#fff;border-color:#475569">
+        <i class="fas fa-file-pdf" style="color:#f87171"></i><span class="dt">PDF</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-6">
+
+  <!-- ALERTA ZONA ROJA GLOBAL -->
+  <div id="alertaGlobal" style="display:none" class="mb-5"></div>
+
+  <!-- KPI -->
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+    <div class="kcard">
+      <div class="topbar" style="background:var(--blue)"></div>
+      <div class="klabel">Productos</div>
+      <div class="kval" id="kTotal" style="color:var(--blue)">0</div>
+      <div class="ksub">SKUs registrados</div>
+    </div>
+    <div class="kcard">
+      <div class="topbar" style="background:var(--green)"></div>
+      <div class="klabel">Valor Inventario</div>
+      <div class="kval" id="kValor" style="color:var(--green);font-size:1.25rem">$0.00</div>
+      <div class="ksub">costo total actual</div>
+    </div>
+    <div class="kcard">
+      <div class="topbar" style="background:var(--amber)"></div>
+      <div class="klabel">Stock Bajo</div>
+      <div class="kval" id="kBajo" style="color:var(--amber)">0</div>
+      <div class="ksub">cerca del límite</div>
+    </div>
+    <div class="kcard">
+      <div class="topbar" style="background:var(--red)"></div>
+      <div class="klabel">Zona Roja</div>
+      <div class="kval" id="kRojo" style="color:var(--red)">0</div>
+      <div class="ksub">pedir urgente</div>
+    </div>
+    <div class="kcard">
+      <div class="topbar" style="background:var(--steel)"></div>
+      <div class="klabel">Sin Stock</div>
+      <div class="kval" id="kCero" style="color:var(--steel)">0</div>
+      <div class="ksub">stock = 0</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabbar">
+    <button class="tbtn on" onclick="tab('inv',this)"><i class="fas fa-warehouse"></i>Inventario</button>
+    <button class="tbtn" onclick="tab('mov',this)"><i class="fas fa-exchange-alt"></i>Entrada / Salida</button>
+    <button class="tbtn" onclick="tab('prov',this)"><i class="fas fa-truck"></i>Proveedores</button>
+    <button class="tbtn" onclick="tab('pred',this)"><i class="fas fa-chart-bar"></i>Análisis</button>
+    <button class="tbtn" onclick="tab('qr',this)"><i class="fas fa-qrcode"></i>QR</button>
+    <button class="tbtn" onclick="tab('hist',this)"><i class="fas fa-history"></i>Historial</button>
+  </div>
+
+  <!-- ══ TAB: INVENTARIO ══ -->
+  <div id="tab-inv" class="tc">
+    <!-- FILTROS + NUEVO PRODUCTO -->
+    <div class="flex flex-col md:flex-row gap-2 mb-4 items-start">
+      <input type="text" id="buscar" class="inp flex-1" placeholder="🔍  Buscar por nombre, categoría, zona, ID..." oninput="filtrar()">
+      <select id="fCat" class="inp" style="width:auto;min-width:150px" onchange="filtrar()">
+        <option value="">Todas las categorías</option>
+      </select>
+      <select id="fEst" class="inp" style="width:auto;min-width:145px" onchange="filtrar()">
+        <option value="">Todos los estados</option>
+        <option value="ok">✅ OK</option>
+        <option value="bajo">⚠️ Stock Bajo</option>
+        <option value="rojo">🔴 Zona Roja</option>
+        <option value="cero">⛔ Sin Stock</option>
+      </select>
+      <button onclick="abrirNuevoProducto()" class="btn btn-primary">
+        <i class="fas fa-plus"></i>Nuevo Producto
+      </button>
+    </div>
+
+    <div class="panel overflow-auto">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th style="text-align:left">Producto</th>
+            <th class="dt">Categoría</th>
+            <th style="text-align:center">Stock Actual</th>
+            <th class="dt" style="text-align:center">Stock Mín.</th>
+            <th class="dt" style="text-align:center">Stock Máx.</th>
+            <th class="dt">Zona</th>
+            <th style="text-align:right">Costo Unit.</th>
+            <th style="text-align:right">Valor Total</th>
+            <th>Estado</th>
+            <th class="dt">Proveedor</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="emptyInv" class="empty-st">
+        <div class="ico"><i class="fas fa-industry"></i></div>
+        <h3>Sin productos registrados</h3>
+        <p>Presiona <strong>Nuevo Producto</strong> para registrar materiales de fabricación.</p>
+      </div>
+    </div>
+    <div class="mt-2 mono text-xs" style="color:var(--faint)" id="resCount"></div>
+  </div>
+
+  <!-- ══ TAB: ENTRADA / SALIDA ══ -->
+  <div id="tab-mov" class="tc hidden">
+    <div class="grid md:grid-cols-2 gap-5">
+
+      <!-- ENTRADA -->
+      <div class="panel p-5">
+        <div class="sec-t" style="color:var(--green);border-color:var(--green-md)">
+          <i class="fas fa-arrow-down mr-2"></i>Registrar Entrada de Material
+        </div>
+        <div class="grid gap-3">
+          <div>
+            <label class="lbl">Producto *</label>
+            <select id="eP" class="inp"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="lbl">Cantidad que Entra *</label>
+              <input type="number" id="eCant" class="inp" min="1" placeholder="0">
+            </div>
+            <div>
+              <label class="lbl">Costo Unitario ($)</label>
+              <input type="number" id="eCos" class="inp" step=".01" min="0" placeholder="Deja vacío = sin cambio">
+            </div>
+          </div>
+          <div>
+            <label class="lbl">Nro. de Orden / Factura</label>
+            <input type="text" id="eRef" class="inp" placeholder="OC-001, FAC-234...">
+          </div>
+          <div>
+            <label class="lbl">Proveedor</label>
+            <select id="eProvSel" class="inp">
+              <option value="">-- Ninguno / No aplica --</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Observaciones</label>
+            <input type="text" id="eObs" class="inp" placeholder="Opcional...">
+          </div>
+          <!-- PREVIEW AUTOMATICO -->
+          <div id="prevEntrada" style="display:none;background:var(--green-lt);border:1px solid var(--green-md);border-radius:8px;padding:.8rem 1rem">
+            <div class="text-xs font-bold mb-1" style="color:var(--green)">Vista previa del movimiento</div>
+            <div class="grid grid-cols-2 gap-1 mono text-xs" style="color:var(--text2)" id="prevEContent"></div>
+          </div>
+          <button onclick="registrarEntrada()" class="btn btn-success">
+            <i class="fas fa-check"></i>Confirmar Entrada
+          </button>
+        </div>
+      </div>
+
+      <!-- SALIDA -->
+      <div class="panel p-5">
+        <div class="sec-t" style="color:var(--red);border-color:var(--red-md)">
+          <i class="fas fa-arrow-up mr-2"></i>Registrar Salida de Material
+        </div>
+        <div class="grid gap-3">
+          <div>
+            <label class="lbl">Producto *</label>
+            <select id="sP" class="inp"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="lbl">Cantidad que Sale *</label>
+              <input type="number" id="sCant" class="inp" min="1" placeholder="0">
+            </div>
+            <div>
+              <label class="lbl">Para qué Máquina / Pedido</label>
+              <input type="text" id="sMaq" class="inp" placeholder="Ej: Sembradora M-01">
+            </div>
+          </div>
+          <div>
+            <label class="lbl">Nro. Orden de Producción</label>
+            <input type="text" id="sOrd" class="inp" placeholder="OP-001...">
+          </div>
+          <div>
+            <label class="lbl">Observaciones</label>
+            <input type="text" id="sObs" class="inp" placeholder="Opcional...">
+          </div>
+          <!-- PREVIEW AUTOMATICO -->
+          <div id="prevSalida" style="display:none;background:var(--red-lt);border:1px solid var(--red-md);border-radius:8px;padding:.8rem 1rem">
+            <div class="text-xs font-bold mb-1" style="color:var(--red)">Vista previa del movimiento</div>
+            <div class="grid grid-cols-2 gap-1 mono text-xs" style="color:var(--text2)" id="prevSContent"></div>
+          </div>
+          <button onclick="registrarSalida()" class="btn btn-danger">
+            <i class="fas fa-check"></i>Confirmar Salida
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AJUSTE DE INVENTARIO -->
+    <div class="panel p-5 mt-5">
+      <div class="sec-t"><i class="fas fa-sliders-h mr-2"></i>Ajuste Manual de Inventario</div>
+      <div class="grid md:grid-cols-4 gap-3 items-end">
+        <div>
+          <label class="lbl">Producto</label>
+          <select id="ajP" class="inp"></select>
+        </div>
+        <div>
+          <label class="lbl">Stock Correcto (cantidad real)</label>
+          <input type="number" id="ajCant" class="inp" min="0" placeholder="Inventario físico contado">
+        </div>
+        <div>
+          <label class="lbl">Motivo del Ajuste</label>
+          <input type="text" id="ajMot" class="inp" placeholder="Ej: conteo físico, pérdida...">
+        </div>
+        <button onclick="registrarAjuste()" class="btn btn-amber">
+          <i class="fas fa-balance-scale"></i>Aplicar Ajuste
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: PROVEEDORES ══ -->
+  <div id="tab-prov" class="tc hidden">
+    <div class="flex justify-between items-center mb-4">
+      <div class="text-sm" style="color:var(--muted)">Gestiona proveedores de materiales. Cada producto puede tener un proveedor asignado.</div>
+      <button onclick="abrirNuevoProv()" class="btn btn-primary"><i class="fas fa-plus"></i>Nuevo Proveedor</button>
+    </div>
+
+    <div id="provGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="empty-st col-span-3">
+        <div class="ico"><i class="fas fa-truck"></i></div>
+        <h3>Sin proveedores registrados</h3>
+        <p>Agrega proveedores para asignarlos a cada material.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: ANÁLISIS ══ -->
+  <div id="tab-pred" class="tc hidden">
+    <div id="predGrid" class="grid md:grid-cols-2 gap-4"></div>
+  </div>
+
+  <!-- ══ TAB: QR ══ -->
+  <div id="tab-qr" class="tc hidden">
+    <div class="grid md:grid-cols-2 gap-5">
+      <div class="panel p-5">
+        <div class="sec-t"><i class="fas fa-qrcode mr-2"></i>Generar QR de Producto</div>
+        <label class="lbl">Seleccionar Producto</label>
+        <select id="qrSel" class="inp mb-4" onchange="qrShow()">
+          <option value="">-- Seleccionar --</option>
+        </select>
+        <div id="qrEmpty" class="empty-st" style="padding:2rem">
+          <div class="ico"><i class="fas fa-qrcode"></i></div><p>Selecciona un producto</p>
+        </div>
+        <div id="qrView" style="display:none;text-align:center">
+          <div class="qr-wrap mb-3 mx-auto" style="display:inline-block"><div id="qrBox"></div></div>
+          <div style="font-weight:700;margin-bottom:3px" id="qrNom"></div>
+          <div class="mono text-xs mb-4" style="color:var(--muted)" id="qrInf"></div>
+          <div class="flex gap-2 justify-center">
+            <button onclick="qrPrint()" class="btn btn-primary btn-sm"><i class="fas fa-print"></i>Imprimir</button>
+            <button onclick="qrDl()" class="btn btn-ghost btn-sm"><i class="fas fa-download"></i>PNG</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel p-5">
+        <div class="sec-t"><i class="fas fa-mobile-alt mr-2"></i>Registro Rápido por QR (Celular)</div>
+        <div style="background:var(--blue-lt);border:1px solid var(--blue-md);border-radius:8px;padding:.85rem 1rem;font-size:.82rem;color:var(--blue);margin-bottom:1rem">
+          Escanea el QR con la cámara del celular — la URL auto-completa el formulario de entrada/salida.<br>
+          <span class="mono text-xs mt-1 block">Parámetro: <strong>?qr=ID&qty=N&tipo=entrada</strong></span>
+        </div>
+        <div class="grid gap-3">
+          <div><label class="lbl">Producto</label><input type="text" id="scN" class="inp" placeholder="Detectado por QR..."></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="lbl">Cantidad</label><input type="number" id="scC" class="inp" min="1" placeholder="0"></div>
+            <div><label class="lbl">Tipo</label>
+              <select id="scT" class="inp">
+                <option value="entrada">📦 Entrada</option>
+                <option value="salida">📤 Salida</option>
+              </select>
+            </div>
+          </div>
+          <div><label class="lbl">Costo Unit. (si es entrada)</label><input type="number" id="scCos" class="inp" step=".01" placeholder="0.00"></div>
+          <button onclick="escaneoReg()" class="btn btn-primary"><i class="fas fa-check-double"></i>Confirmar Registro QR</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel p-5 mt-4">
+      <div class="sec-t">Etiquetas QR Masivas</div>
+      <p class="text-sm mb-3" style="color:var(--muted)">Genera e imprime etiquetas QR para todos los materiales del inventario.</p>
+      <button onclick="qrMasivo()" class="btn btn-steel"><i class="fas fa-qrcode"></i>Generar Todas las Etiquetas</button>
+    </div>
+  </div>
+
+  <!-- ══ TAB: HISTORIAL ══ -->
+  <div id="tab-hist" class="tc hidden">
+    <div class="flex justify-between items-center mb-3">
+      <div></div>
+      <button onclick="limpiarHistorial()" class="btn btn-ghost btn-sm"><i class="fas fa-trash mr-1"></i>Limpiar</button>
+    </div>
+    <div class="panel p-5">
+      <div id="histContent">
+        <div class="empty-st"><div class="ico"><i class="fas fa-history"></i></div><h3>Sin movimientos</h3><p>Registra entradas y salidas para verlos aquí.</p></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══ MODAL: NUEVO PRODUCTO ══ -->
+<div class="modal" id="mProd">
+  <div class="mbox" style="max-width:580px;max-height:90vh;overflow:auto">
+    <div class="flex justify-between items-center mb-5">
+      <div>
+        <div style="font-size:1.1rem;font-weight:800" id="mProdTitle">Nuevo Producto</div>
+        <div class="text-xs" style="color:var(--muted)">Materiales y suministros de fabricación</div>
+      </div>
+      <button onclick="cerrarMProd()" class="icon-btn red"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="hidden" id="pIdx">
+    <div class="grid grid-cols-2 gap-3">
+      <div class="col-span-2">
+        <label class="lbl">Nombre del Material / Producto *</label>
+        <input type="text" id="pNom" class="inp" placeholder="Ej: Perfil Cuadrado 40×40×3mm, Electrodo AWS E6011 3/32">
+      </div>
+      <div>
+        <label class="lbl">Categoría *</label>
+        <select id="pCat" class="inp">
+          <option value="">Selecciona categoría</option>
+          <option>Perfiles de Acero</option>
+          <option>Barras y Varillas</option>
+          <option>Láminas y Planchas</option>
+          <option>Tubería</option>
+          <option>Electrodos y Soldadura</option>
+          <option>Discos de Corte / Desbaste</option>
+          <option>Tornillería y Fijaciones</option>
+          <option>Rodamientos</option>
+          <option>Cadenas y Piñones</option>
+          <option>Aceites y Lubricantes</option>
+          <option>Pinturas y Recubrimientos</option>
+          <option>Herramientas de Corte</option>
+          <option>Material Eléctrico</option>
+          <option>Mangueras y Hidráulica</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Unidad de Medida</label>
+        <select id="pUni" class="inp">
+          <option value="u">Unidad (u)</option>
+          <option value="kg">Kilogramo (kg)</option>
+          <option value="m">Metro (m)</option>
+          <option value="m2">Metro² (m²)</option>
+          <option value="lt">Litro (lt)</option>
+          <option value="barra">Barra</option>
+          <option value="rollo">Rollo</option>
+          <option value="caja">Caja</option>
+          <option value="pza">Pieza (pza)</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Stock Inicial</label>
+        <input type="number" id="pSto" class="inp" min="0" placeholder="0">
+      </div>
+      <div>
+        <label class="lbl">Costo Unitario ($)</label>
+        <input type="number" id="pCos" class="inp" step=".01" min="0" placeholder="0.00">
+      </div>
+      <div>
+        <label class="lbl">Stock Mínimo (Zona Roja ⬇)</label>
+        <input type="number" id="pMin" class="inp" min="0" placeholder="Ej: 10 — alerta al llegar aquí">
+      </div>
+      <div>
+        <label class="lbl">Stock Máximo (óptimo)</label>
+        <input type="number" id="pMax" class="inp" min="0" placeholder="Ej: 100">
+      </div>
+      <div>
+        <label class="lbl">Zona / Ubicación en Almacén</label>
+        <input type="text" id="pUbi" class="inp" placeholder="Ej: Estante A-3, Bodega 2">
+      </div>
+      <div>
+        <label class="lbl">Proveedor Asignado</label>
+        <select id="pProv" class="inp">
+          <option value="">-- Sin proveedor --</option>
+        </select>
+      </div>
+      <div class="col-span-2">
+        <label class="lbl">Notas / Especificaciones</label>
+        <textarea id="pNot" class="inp" rows="2" placeholder="Dimensiones, normas técnicas, referencias..."></textarea>
+      </div>
+    </div>
+    <button onclick="guardarProducto()" class="btn btn-primary mt-4 w-full">
+      <i class="fas fa-save"></i><span id="mProdBtn">Registrar Producto</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══ MODAL: NUEVO PROVEEDOR ══ -->
+<div class="modal" id="mProv">
+  <div class="mbox" style="max-width:480px">
+    <div class="flex justify-between items-center mb-4">
+      <div style="font-size:1.05rem;font-weight:800" id="mProvTitle">Nuevo Proveedor</div>
+      <button onclick="cerrarMProv()" class="icon-btn red"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="hidden" id="provIdx">
+    <div class="grid gap-3">
+      <div>
+        <label class="lbl">Nombre del Proveedor / Empresa *</label>
+        <input type="text" id="pvNom" class="inp" placeholder="Ej: Ferrería Industrial del Norte">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="lbl">Celular / WhatsApp *</label>
+          <input type="text" id="pvCel" class="inp" placeholder="Ej: 70012345">
+        </div>
+        <div>
+          <label class="lbl">Teléfono Fijo</label>
+          <input type="text" id="pvTel" class="inp" placeholder="Ej: 44 22333">
+        </div>
+      </div>
+      <div>
+        <label class="lbl">Correo Electrónico</label>
+        <input type="email" id="pvEmail" class="inp" placeholder="proveedor@correo.com">
+      </div>
+      <div>
+        <label class="lbl">Ciudad / Dirección</label>
+        <input type="text" id="pvCiu" class="inp" placeholder="Ej: Cochabamba, Av. América 234">
+      </div>
+      <div>
+        <label class="lbl">Materiales que Provee</label>
+        <input type="text" id="pvMat" class="inp" placeholder="Ej: perfiles, electrodos, discos">
+      </div>
+      <div>
+        <label class="lbl">Notas</label>
+        <input type="text" id="pvNot" class="inp" placeholder="Condiciones de pago, tiempos de entrega...">
+      </div>
+    </div>
+    <button onclick="guardarProv()" class="btn btn-primary mt-4 w-full">
+      <i class="fas fa-save"></i><span id="mProvBtn">Registrar Proveedor</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══ MODAL: QR MASIVO ══ -->
+<div class="modal" id="mQRM">
+  <div class="mbox" style="max-width:720px;max-height:90vh;overflow:auto">
+    <div class="flex justify-between items-center mb-4">
+      <span style="font-weight:800">Etiquetas QR · BHG Inventario</span>
+      <div class="flex gap-2">
+        <button onclick="qrMasivoImprimir()" class="btn btn-primary btn-sm"><i class="fas fa-print mr-1"></i>Imprimir todo</button>
+        <button onclick="document.getElementById('mQRM').classList.remove('on')" class="icon-btn red"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+    <div id="qrMGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  ESTADO GLOBAL
+// ══════════════════════════════════════════════════════
+let inv   = [];   // productos
+let provs = [];   // proveedores
+let movs  = [];   // historial de movimientos
+
+// ══════════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════════
+const $  = id => document.getElementById(id);
+const uid = () => 'BHG-' + Date.now().toString(36).toUpperCase().slice(-6);
+
+function toast(msg, tipo='ok') {
+  const icons = {ok:'fa-check-circle', error:'fa-exclamation-circle', warn:'fa-exclamation-triangle', info:'fa-info-circle'};
+  const colors = {ok:'var(--green)', error:'var(--red)', warn:'var(--amber)', info:'var(--blue)'};
+  const el = $('toast');
+  $('toastIcon').innerHTML = `<i class="fas ${icons[tipo]}" style="color:${colors[tipo]}"></i>`;
+  $('toastMsg').textContent = msg;
+  el.style.borderLeftColor = colors[tipo];
+  el.classList.add('on');
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.classList.remove('on'), 3400);
+}
+
+function money(v, unit='') {
+  const n = parseFloat(v||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return '$' + n + (unit?' '+unit:'');
+}
+
+function now() { return new Date().toLocaleString('es-BO',{hour12:false}); }
+
+// ── ESTADO DEL PRODUCTO ──
+// Lógica: si stock <= stockMin => ZONA ROJA (pedir ahora)
+//         si stock <= stockMin*1.5 => STOCK BAJO (atención)
+//         si stock == 0 => SIN STOCK
+//         si stock > stockMin*1.5 => OK
+function estado(p) {
+  if (p.stock === 0)                              return {l:'SIN STOCK', c:'b-zero',  col:'var(--steel)',  key:'cero'};
+  if (p.stockMin > 0 && p.stock <= p.stockMin)   return {l:'ZONA ROJA', c:'b-red',   col:'var(--red)',    key:'rojo'};
+  if (p.stockMin > 0 && p.stock <= p.stockMin*1.5) return {l:'STOCK BAJO', c:'b-low', col:'var(--amber)', key:'bajo'};
+  return                                               {l:'OK',        c:'b-ok',   col:'var(--green)', key:'ok'};
+}
+
+function pedirCant(p) {
+  const target = p.stockMax || (p.stockMin ? p.stockMin*3 : 0);
+  return Math.max(0, target - p.stock);
+}
+
+// ══════════════════════════════════════════════════════
+//  RENDER TABLA INVENTARIO
+// ══════════════════════════════════════════════════════
+function render(lista) {
+  if (lista === undefined) lista = inv;
+  const body = $('tbody'), empty = $('emptyInv');
+  body.innerHTML = '';
+
+  if (!lista.length) {
+    empty.style.display = '';
+    $('resCount').textContent = '';
+    kpi(); sels(); alertaGlobal();
+    return;
+  }
+  empty.style.display = 'none';
+
+  lista.forEach(p => {
+    const i   = inv.indexOf(p);
+    const st  = estado(p);
+    const tot = p.stock * p.precio;
+    const ratio = p.stockMax > 0 ? Math.min(1, p.stock / p.stockMax) : (p.stock > 0 ? 0.5 : 0);
+    const barCol = st.col;
+    const prov = provs.find(x=>x.id===p.provId);
+    const zonaRoja = st.key==='rojo'||st.key==='cero';
+
+    body.innerHTML += `
+    <tr class="fu${zonaRoja?' zona-roja':''}">
+      <td>
+        <div style="font-weight:700;color:var(--text)">${p.nombre}</div>
+        <div class="mono text-xs" style="color:var(--faint)">${p.id} · ${p.unidad}${p.notas?` · ${p.notas.slice(0,30)}`:''}</div>
+      </td>
+      <td class="dt"><span style="background:var(--steel-lt);color:var(--steel);border:1px solid var(--border2);padding:2px 8px;border-radius:20px;font-size:.72rem;font-weight:600">${p.cat||'—'}</span></td>
+      <td style="text-align:center">
+        <div class="mono" style="font-weight:800;color:${st.col};font-size:1.1rem">${p.stock} <span style="font-size:.65rem;font-weight:500">${p.unidad}</span></div>
+        <div class="sbar-bg mx-auto mt-1"><div class="sbar-fill" style="width:${(ratio*100).toFixed(0)}%;background:${barCol}"></div></div>
+      </td>
+      <td class="dt mono text-center text-xs" style="color:var(--muted)">${p.stockMin||'—'}</td>
+      <td class="dt mono text-center text-xs" style="color:var(--muted)">${p.stockMax||'—'}</td>
+      <td class="dt"><span style="background:var(--blue-lt);color:var(--blue);border:1px solid var(--blue-md);padding:2px 8px;border-radius:20px;font-size:.72rem;font-weight:600">${p.zona||'—'}</span></td>
+      <td class="mono" style="text-align:right;color:var(--text2);font-size:.88rem">${money(p.precio)}</td>
+      <td class="mono" style="text-align:right;font-weight:800;color:var(--green)">${money(tot)}</td>
+      <td><span class="badge ${st.c}">${st.l}</span></td>
+      <td class="dt">
+        ${prov ? `<div style="font-size:.82rem;font-weight:600;color:var(--text2)">${prov.nombre}</div>
+          <a href="tel:${prov.cel}" style="font-size:.75rem;color:var(--blue);text-decoration:none;font-family:'JetBrains Mono',monospace">
+            <i class="fas fa-phone" style="font-size:.65rem"></i> ${prov.cel}
+          </a>` : '<span style="color:var(--faint);font-size:.8rem">—</span>'}
+      </td>
+      <td>
+        <div class="flex gap-1 justify-end">
+          <button class="icon-btn" onclick="verQRinv(${i})" title="QR"><i class="fas fa-qrcode"></i></button>
+          <button class="icon-btn" onclick="editProd(${i})" title="Editar"><i class="fas fa-pen"></i></button>
+          <button class="icon-btn red" onclick="delProd(${i})" title="Eliminar"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  });
+
+  kpi(); sels(); alertaGlobal();
+  $('resCount').textContent = `Mostrando ${lista.length} de ${inv.length} producto${inv.length!==1?'s':''}`;
+}
+
+// ══════════════════════════════════════════════════════
+//  ALERTA ZONA ROJA GLOBAL
+// ══════════════════════════════════════════════════════
+function alertaGlobal() {
+  const criticos = inv.filter(p=>estado(p).key==='rojo'||estado(p).key==='cero');
+  const el = $('alertaGlobal');
+  if (!criticos.length) { el.style.display='none'; return; }
+  el.style.display='';
+  el.innerHTML = `
+  <div class="alerta-bar">
+    <div class="pulse"></div>
+    <div style="flex:1">
+      <div style="font-weight:800;color:var(--red);font-size:.88rem;margin-bottom:.4rem">
+        ⛔ ALERTA — ${criticos.length} producto${criticos.length!==1?'s':''}  en ZONA ROJA / SIN STOCK
+      </div>
+      <div class="flex flex-wrap gap-2">
+        ${criticos.map(p=>{
+          const prov=provs.find(x=>x.id===p.provId);
+          return `<div style="background:#fff;border:1px solid var(--red-md);border-radius:7px;padding:.3rem .7rem;font-size:.78rem">
+            <strong>${p.nombre}</strong>
+            <span class="mono" style="color:var(--red);margin-left:4px">${p.stock} ${p.unidad}</span>
+            ${prov?`· <i class="fas fa-phone" style="font-size:.65rem;color:var(--blue)"></i> <a href="tel:${prov.cel}" style="color:var(--blue);text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:.75rem">${prov.cel}</a>`:''}
+            ${pedirCant(p)>0?`<span style="color:var(--amber);margin-left:4px">· Pedir: +${pedirCant(p)} ${p.unidad}</span>`:''}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  KPI
+// ══════════════════════════════════════════════════════
+function kpi() {
+  $('kTotal').textContent = inv.length;
+  $('kValor').textContent = money(inv.reduce((s,p)=>s+p.stock*p.precio,0));
+  $('kBajo').textContent  = inv.filter(p=>estado(p).key==='bajo').length;
+  $('kRojo').textContent  = inv.filter(p=>estado(p).key==='rojo').length;
+  $('kCero').textContent  = inv.filter(p=>estado(p).key==='cero').length;
+}
+
+// ══════════════════════════════════════════════════════
+//  SELECTORES
+// ══════════════════════════════════════════════════════
+function sels() {
+  // Categorías
+  const cats = [...new Set(inv.map(p=>p.cat).filter(Boolean))].sort();
+  const fc=$('fCat'), cur=fc.value;
+  fc.innerHTML='<option value="">Todas las categorías</option>';
+  cats.forEach(c=>fc.innerHTML+=`<option value="${c}"${cur===c?' selected':''}>${c}</option>`);
+
+  // Productos para movimientos
+  const ops = inv.length
+    ? inv.map(p=>`<option value="${p.id}">${p.nombre} (${p.stock} ${p.unidad})</option>`).join('')
+    : '<option>-- sin productos --</option>';
+  ['eP','sP','ajP'].forEach(id=>{ if($(id)){const c=$(id).value;$(id).innerHTML=ops;if(c)$(id).value=c;} });
+
+  // Selector QR
+  const qrs=$('qrSel'); if(qrs){
+    const cq=qrs.value;
+    qrs.innerHTML='<option value="">-- Seleccionar --</option>';
+    inv.forEach(p=>qrs.innerHTML+=`<option value="${p.id}"${cq===p.id?' selected':''}>${p.nombre}</option>`);
+  }
+
+  // Proveedor en nuevo producto
+  const ps=['pProv','eProvSel'];
+  ps.forEach(id=>{
+    const el=$(id); if(!el) return;
+    const cv=el.value;
+    el.innerHTML='<option value="">-- Sin proveedor --</option>';
+    provs.forEach(pv=>el.innerHTML+=`<option value="${pv.id}"${cv===pv.id?' selected':''}>${pv.nombre} — ${pv.cel}</option>`);
+    if(cv) el.value=cv;
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  FILTRAR INVENTARIO
+// ══════════════════════════════════════════════════════
+function filtrar() {
+  const q  = $('buscar').value.toLowerCase();
+  const cat= $('fCat').value;
+  const est= $('fEst').value;
+  render(inv.filter(p=>{
+    const h = !q || p.nombre.toLowerCase().includes(q) || p.zona.toLowerCase().includes(q)
+                 || p.id.toLowerCase().includes(q) || (p.cat||'').toLowerCase().includes(q);
+    const ok = !cat || p.cat===cat;
+    const st = estado(p);
+    const oe = !est || st.key===est;
+    return h && ok && oe;
+  }));
+}
+
+// ══════════════════════════════════════════════════════
+//  PRODUCTO CRUD
+// ══════════════════════════════════════════════════════
+function abrirNuevoProducto() {
+  $('mProdTitle').textContent='Nuevo Producto';
+  $('mProdBtn').textContent='Registrar Producto';
+  $('pIdx').value='';
+  ['pNom','pSto','pCos','pMin','pMax','pUbi','pNot'].forEach(id=>{const e=$(id);if(e)e.value='';});
+  $('pCat').value=''; $('pUni').value='u'; sels();
+  $('mProd').classList.add('on');
+}
+
+function editProd(idx) {
+  const p=inv[idx];
+  $('mProdTitle').textContent='Editar Producto';
+  $('mProdBtn').textContent='Guardar Cambios';
+  $('pIdx').value=idx;
+  $('pNom').value=p.nombre; $('pCat').value=p.cat||'';
+  $('pUni').value=p.unidad||'u'; $('pSto').value=p.stock;
+  $('pCos').value=p.precio; $('pMin').value=p.stockMin||'';
+  $('pMax').value=p.stockMax||''; $('pUbi').value=p.zona||'';
+  $('pNot').value=p.notas||'';
+  sels(); $('pProv').value=p.provId||'';
+  $('mProd').classList.add('on');
+}
+
+function guardarProducto() {
+  const n=$('pNom').value.trim();
+  if(!n){toast('El nombre es obligatorio.','error');return;}
+  const idx=$('pIdx').value;
+  const datos={
+    nombre:n, cat:$('pCat').value||'Otro',
+    unidad:$('pUni').value||'u',
+    stock:parseFloat($('pSto').value)||0,
+    precio:parseFloat($('pCos').value)||0,
+    stockMin:parseFloat($('pMin').value)||0,
+    stockMax:parseFloat($('pMax').value)||0,
+    zona:$('pUbi').value.trim()||'General',
+    provId:$('pProv').value||'',
+    notas:$('pNot').value.trim()
+  };
+  if(idx==='') { datos.id=uid(); inv.push(datos); toast(`✓ Producto registrado: ${n}`); }
+  else         { datos.id=inv[idx].id; inv[idx]=datos; toast(`✓ Producto actualizado: ${n}`); }
+  cerrarMProd(); render();
+}
+
+function delProd(idx) {
+  if(!confirm(`¿Eliminar "${inv[idx].nombre}"?`)) return;
+  inv.splice(idx,1); render(); toast('Producto eliminado.','warn');
+}
+
+function cerrarMProd() { $('mProd').classList.remove('on'); }
+
+// ══════════════════════════════════════════════════════
+//  PROVEEDOR CRUD
+// ══════════════════════════════════════════════════════
+function abrirNuevoProv() {
+  $('mProvTitle').textContent='Nuevo Proveedor'; $('mProvBtn').textContent='Registrar Proveedor';
+  $('provIdx').value='';
+  ['pvNom','pvCel','pvTel','pvEmail','pvCiu','pvMat','pvNot'].forEach(id=>{const e=$(id);if(e)e.value='';});
+  $('mProv').classList.add('on');
+}
+
+function editProv(idx) {
+  const pv=provs[idx];
+  $('mProvTitle').textContent='Editar Proveedor'; $('mProvBtn').textContent='Guardar Cambios';
+  $('provIdx').value=idx;
+  $('pvNom').value=pv.nombre; $('pvCel').value=pv.cel; $('pvTel').value=pv.tel||'';
+  $('pvEmail').value=pv.email||''; $('pvCiu').value=pv.ciudad||'';
+  $('pvMat').value=pv.materiales||''; $('pvNot').value=pv.notas||'';
+  $('mProv').classList.add('on');
+}
+
+function guardarProv() {
+  const n=$('pvNom').value.trim(), cel=$('pvCel').value.trim();
+  if(!n||!cel){toast('Nombre y celular son obligatorios.','error');return;}
+  const idx=$('provIdx').value;
+  const datos={nombre:n,cel,tel:$('pvTel').value.trim(),email:$('pvEmail').value.trim(),
+               ciudad:$('pvCiu').value.trim(),materiales:$('pvMat').value.trim(),notas:$('pvNot').value.trim()};
+  if(idx===''){datos.id=uid();provs.push(datos);toast(`✓ Proveedor registrado: ${n}`);}
+  else        {datos.id=provs[idx].id;provs[idx]=datos;toast(`✓ Proveedor actualizado: ${n}`);}
+  cerrarMProv(); renderProvs(); sels();
+}
+
+function delProv(idx) {
+  if(!confirm(`¿Eliminar proveedor "${provs[idx].nombre}"?`)) return;
+  provs.splice(idx,1); renderProvs(); sels(); toast('Proveedor eliminado.','warn');
+}
+
+function cerrarMProv() { $('mProv').classList.remove('on'); }
+
+function renderProvs() {
+  const g=$('provGrid');
+  if(!provs.length){
+    g.innerHTML='<div class="col-span-3 empty-st"><div class="ico"><i class="fas fa-truck"></i></div><h3>Sin proveedores</h3><p>Agrega proveedores para asignarlos a materiales.</p></div>';
+    return;
+  }
+  g.innerHTML=provs.map((pv,i)=>`
+  <div class="prov-card fu">
+    <div class="flex justify-between items-start mb-2">
+      <div>
+        <div style="font-weight:800;font-size:.95rem;color:var(--text)">${pv.nombre}</div>
+        <div class="text-xs" style="color:var(--muted)">${pv.ciudad||'—'}</div>
+      </div>
+      <div class="flex gap-1">
+        <button class="icon-btn" onclick="editProv(${i})" title="Editar"><i class="fas fa-pen"></i></button>
+        <button class="icon-btn red" onclick="delProv(${i})" title="Eliminar"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 gap-1 mt-2">
+      ${pv.cel?`<a href="tel:${pv.cel}" style="display:flex;align-items:center;gap:6px;text-decoration:none;background:var(--green-lt);border:1px solid var(--green-md);border-radius:7px;padding:.45rem .75rem;font-size:.85rem;font-weight:700;color:var(--green)">
+        <i class="fas fa-phone"></i>${pv.cel}
+        <span style="margin-left:auto;font-size:.7rem;color:var(--muted);font-weight:400">Llamar / WhatsApp</span></a>`:''}
+      ${pv.tel?`<div style="font-size:.8rem;color:var(--muted)"><i class="fas fa-phone-alt mr-1"></i>${pv.tel}</div>`:''}
+      ${pv.email?`<div style="font-size:.8rem;color:var(--blue)"><i class="fas fa-envelope mr-1"></i>${pv.email}</div>`:''}
+      ${pv.materiales?`<div style="font-size:.78rem;color:var(--muted);margin-top:.25rem"><i class="fas fa-boxes mr-1"></i>${pv.materiales}</div>`:''}
+      ${pv.notas?`<div style="font-size:.75rem;color:var(--faint);font-style:italic">${pv.notas}</div>`:''}
+    </div>
+    <div class="mt-2 text-xs" style="color:var(--faint)">
+      Productos asignados: <strong style="color:var(--blue)">${inv.filter(p=>p.provId===pv.id).length}</strong>
+    </div>
+  </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  MOVIMIENTOS: ENTRADA
+// ══════════════════════════════════════════════════════
+// Actualizar preview automáticamente
+function previewEntrada() {
+  const pid=$('eP').value, cant=parseFloat($('eCant').value)||0;
+  const cos=parseFloat($('eCos').value)||0;
+  const pc=$('prevEContent'), pv=$('prevEntrada');
+  if(!pid||!cant){pv.style.display='none';return;}
+  const p=inv.find(x=>x.id===pid); if(!p){pv.style.display='none';return;}
+  const nuevoStock=p.stock+cant;
+  const nuevoCosto=cos||p.precio;
+  const nuevoValor=nuevoStock*nuevoCosto;
+  pv.style.display='';
+  pc.innerHTML=`
+    <span style="color:var(--muted)">Stock actual:</span><strong>${p.stock} ${p.unidad}</strong>
+    <span style="color:var(--muted)">Cantidad entrada:</span><strong style="color:var(--green)">+${cant} ${p.unidad}</strong>
+    <span style="color:var(--muted)">Stock resultante:</span><strong style="color:var(--green)">${nuevoStock} ${p.unidad}</strong>
+    <span style="color:var(--muted)">Costo unitario:</span><strong>${money(nuevoCosto)}</strong>
+    <span style="color:var(--muted)">Valor total nuevo:</span><strong style="color:var(--green)">${money(nuevoValor)}</strong>
+    <span style="color:var(--muted)">Estado resultante:</span><strong style="color:${estado({...p,stock:nuevoStock}).col}">${estado({...p,stock:nuevoStock}).l}</strong>
+  `;
+}
+
+function previewSalida() {
+  const pid=$('sP').value, cant=parseFloat($('sCant').value)||0;
+  const pc=$('prevSContent'), pv=$('prevSalida');
+  if(!pid||!cant){pv.style.display='none';return;}
+  const p=inv.find(x=>x.id===pid); if(!p){pv.style.display='none';return;}
+  const nuevoStock=Math.max(0,p.stock-cant);
+  pv.style.display='';
+  const insuf=cant>p.stock;
+  pc.innerHTML=`
+    <span style="color:var(--muted)">Stock actual:</span><strong>${p.stock} ${p.unidad}</strong>
+    <span style="color:var(--muted)">Cantidad salida:</span><strong style="color:var(--red)">-${cant} ${p.unidad}</strong>
+    <span style="color:var(--muted)">Stock resultante:</span><strong style="color:${insuf?'var(--red)':'var(--amber)'}">${nuevoStock} ${p.unidad}${insuf?' ⚠️ insuficiente':''}</strong>
+    <span style="color:var(--muted)">Valor descontado:</span><strong style="color:var(--red)">${money(cant*p.precio)}</strong>
+    <span style="color:var(--muted)">Valor restante:</span><strong>${money(nuevoStock*p.precio)}</strong>
+    <span style="color:var(--muted)">Estado resultante:</span><strong style="color:${estado({...p,stock:nuevoStock}).col}">${estado({...p,stock:nuevoStock}).l}</strong>
+  `;
+}
+
+// Enlazar eventos de preview
+document.addEventListener('DOMContentLoaded',()=>{
+  ['eP','eCant','eCos'].forEach(id=>{ if($(id)) $(id).addEventListener('input',previewEntrada); $(id)&&$(id).addEventListener('change',previewEntrada); });
+  ['sP','sCant'].forEach(id=>{if($(id)) $(id).addEventListener('input',previewSalida); $(id)&&$(id).addEventListener('change',previewSalida);});
+});
+
+function registrarEntrada() {
+  const pid=$('eP').value, cant=parseFloat($('eCant').value)||0;
+  if(!pid||!cant){toast('Selecciona producto y cantidad.','error');return;}
+  const p=inv.find(x=>x.id===pid); if(!p) return;
+  const cos=parseFloat($('eCos').value)||p.precio;
+  const ref=$('eRef').value.trim(), obs=$('eObs').value.trim();
+  const provSel=$('eProvSel').value;
+
+  const sAnt=p.stock;
+  p.stock+=cant;
+  if(parseFloat($('eCos').value)) p.precio=cos; // actualiza precio si se especificó
+  if(provSel) p.provId=provSel; // asigna proveedor
+
+  movs.unshift({fecha:now(),tipo:'ENTRADA',producto:p.nombre,cant,costo:cos,ref,obs,
+                stockAnt:sAnt,stockRes:p.stock,valor:cant*cos,unidad:p.unidad});
+
+  ['eCant','eCos','eRef','eObs'].forEach(id=>{if($(id))$(id).value='';});
+  $('prevEntrada').style.display='none';
+  render(); toast(`✓ Entrada registrada: +${cant} ${p.unidad} de "${p.nombre}"`);
+}
+
+function registrarSalida() {
+  const pid=$('sP').value, cant=parseFloat($('sCant').value)||0;
+  if(!pid||!cant){toast('Selecciona producto y cantidad.','error');return;}
+  const p=inv.find(x=>x.id===pid); if(!p) return;
+  if(cant>p.stock){toast(`Stock insuficiente. Disponible: ${p.stock} ${p.unidad}`,'error');return;}
+
+  const maq=$('sMaq').value.trim(), ord=$('sOrd').value.trim(), obs=$('sObs').value.trim();
+  const sAnt=p.stock;
+  p.stock-=cant;
+
+  movs.unshift({fecha:now(),tipo:'SALIDA',producto:p.nombre,cant,costo:p.precio,ref:ord,obs:maq||obs,
+                stockAnt:sAnt,stockRes:p.stock,valor:cant*p.precio,unidad:p.unidad});
+
+  ['sCant','sMaq','sOrd','sObs'].forEach(id=>{if($(id))$(id).value='';});
+  $('prevSalida').style.display='none';
+  render(); toast(`✓ Salida registrada: -${cant} ${p.unidad} de "${p.nombre}"`);
+
+  // Alerta automática si cae en zona roja
+  const st=estado(p);
+  if(st.key==='rojo'||st.key==='cero'){
+    const pv=provs.find(x=>x.id===p.provId);
+    const msg = `⛔ ZONA ROJA: "${p.nombre}" tiene ${p.stock} ${p.unidad}${pv?` — Contacta: ${pv.cel}`:''}`;
+    toast(msg,'error');
+  }
+}
+
+function registrarAjuste() {
+  const pid=$('ajP').value, cant=parseFloat($('ajCant').value);
+  if(!pid||isNaN(cant)){toast('Completa todos los campos.','error');return;}
+  const p=inv.find(x=>x.id===pid); if(!p) return;
+  const mot=$('ajMot').value.trim()||'Ajuste manual';
+  const sAnt=p.stock;
+  p.stock=cant;
+  movs.unshift({fecha:now(),tipo:'AJUSTE',producto:p.nombre,cant,costo:p.precio,ref:'',obs:mot,
+                stockAnt:sAnt,stockRes:cant,valor:cant*p.precio,unidad:p.unidad});
+  $('ajCant').value=''; $('ajMot').value='';
+  render(); toast(`✓ Ajuste aplicado: "${p.nombre}" → ${cant} ${p.unidad}`);
+}
+
+// ══════════════════════════════════════════════════════
+//  ANÁLISIS / PREDICCIÓN
+// ══════════════════════════════════════════════════════
+function renderPred() {
+  const g=$('predGrid');
+  if(!inv.length){g.innerHTML='<div class="col-span-2 empty-st"><div class="ico"><i class="fas fa-chart-bar"></i></div><h3>Sin datos</h3><p>Agrega productos primero.</p></div>';return;}
+
+  // Calcular consumo por producto desde historial
+  const consumoMap={};
+  movs.filter(m=>m.tipo==='SALIDA').forEach(m=>{
+    consumoMap[m.producto]=(consumoMap[m.producto]||0)+m.cant;
+  });
+
+  g.innerHTML=inv.map(p=>{
+    const st=estado(p);
+    const pd=pedirCant(p);
+    const consumoTotal=consumoMap[p.nombre]||0;
+    const movsProd=movs.filter(m=>m.producto===p.nombre);
+    const ultimaMov=movsProd[0];
+    const prov=provs.find(x=>x.id===p.provId);
+
+    return `<div class="panel p-4 fu">
+      <div class="flex justify-between items-start mb-3">
+        <div>
+          <div style="font-weight:800">${p.nombre}</div>
+          <div class="mono text-xs" style="color:var(--faint)">${p.id} · ${p.cat||'—'} · ${p.zona||'—'}</div>
+        </div>
+        <span class="badge ${st.c}">${st.l}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-sm">
+        <div style="background:var(--bg);border-radius:8px;padding:.6rem .8rem">
+          <div class="text-xs" style="color:var(--faint);text-transform:uppercase;letter-spacing:.08em">Stock Actual</div>
+          <div class="mono font-bold" style="color:${st.col};font-size:1.1rem">${p.stock} <span style="font-size:.7rem">${p.unidad}</span></div>
+        </div>
+        <div style="background:var(--bg);border-radius:8px;padding:.6rem .8rem">
+          <div class="text-xs" style="color:var(--faint);text-transform:uppercase;letter-spacing:.08em">Valor en Stock</div>
+          <div class="mono font-bold" style="color:var(--green)">${money(p.stock*p.precio)}</div>
+        </div>
+        <div style="background:${pd>0?'var(--amber-lt)':'var(--green-lt)'};border:1px solid ${pd>0?'var(--amber-md)':'var(--green-md)'};border-radius:8px;padding:.6rem .8rem">
+          <div class="text-xs" style="color:var(--faint);text-transform:uppercase;letter-spacing:.08em">Cantidad a Pedir</div>
+          <div class="mono font-bold" style="color:${pd>0?'var(--amber)':'var(--green)'}">${pd>0?'+'+pd+' '+p.unidad:'Suficiente ✓'}</div>
+        </div>
+        <div style="background:var(--bg);border-radius:8px;padding:.6rem .8rem">
+          <div class="text-xs" style="color:var(--faint);text-transform:uppercase;letter-spacing:.08em">Salidas Totales</div>
+          <div class="mono font-bold" style="color:var(--text2)">${consumoTotal} ${p.unidad}</div>
+        </div>
+      </div>
+      <div style="margin-top:.75rem;padding-top:.7rem;border-top:1px solid var(--border);font-size:.78rem;color:var(--muted)">
+        ${p.stockMin>0?`Mínimo: <strong>${p.stockMin}</strong> ${p.unidad} · `:''}
+        ${p.stockMax>0?`Máximo: <strong>${p.stockMax}</strong> ${p.unidad} · `:''}
+        Costo: <strong>${money(p.precio)}/${p.unidad}</strong>
+        ${prov?` · <i class="fas fa-truck" style="color:var(--blue)"></i> <strong>${prov.nombre}</strong> <a href="tel:${prov.cel}" style="color:var(--blue);text-decoration:none;font-family:'JetBrains Mono',monospace">${prov.cel}</a>`:''}
+        ${ultimaMov?` · Último mov.: ${ultimaMov.fecha.split(',')[0]}`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  HISTORIAL
+// ══════════════════════════════════════════════════════
+function renderHist() {
+  const el=$('histContent');
+  if(!movs.length){el.innerHTML='<div class="empty-st"><div class="ico"><i class="fas fa-history"></i></div><h3>Sin movimientos</h3></div>';return;}
+  const col={ENTRADA:'var(--green)',SALIDA:'var(--red)',AJUSTE:'var(--amber)'};
+  const ic ={ENTRADA:'fa-arrow-down',SALIDA:'fa-arrow-up',AJUSTE:'fa-balance-scale'};
+  el.innerHTML=`<div class="overflow-auto"><table class="tbl">
+    <thead><tr>
+      <th style="text-align:left">Fecha</th>
+      <th>Tipo</th>
+      <th style="text-align:left" class="dt">Producto</th>
+      <th style="text-align:center">Cant.</th>
+      <th class="dt" style="text-align:center">Ant.</th>
+      <th style="text-align:center">Result.</th>
+      <th class="dt" style="text-align:right">Valor Mov.</th>
+      <th class="dt">Referencia</th>
+    </tr></thead>
+    <tbody>${movs.map(m=>`
+    <tr>
+      <td class="mono text-xs" style="color:var(--muted)">${m.fecha}</td>
+      <td><span style="display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:.78rem;color:${col[m.tipo]}">
+        <i class="fas ${ic[m.tipo]}"></i>${m.tipo}</span></td>
+      <td class="dt" style="font-size:.85rem;font-weight:600;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.producto}</td>
+      <td class="mono text-center" style="font-weight:800;color:${col[m.tipo]}">${m.tipo==='ENTRADA'?'+':m.tipo==='SALIDA'?'-':''}${m.cant} ${m.unidad||''}</td>
+      <td class="dt mono text-center text-xs" style="color:var(--faint)">${m.stockAnt}</td>
+      <td class="mono text-center" style="font-weight:700">${m.stockRes}</td>
+      <td class="dt mono text-right" style="color:${col[m.tipo]}">${money(m.valor)}</td>
+      <td class="dt text-xs" style="color:var(--muted)">${m.ref||m.obs||'—'}</td>
+    </tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function limpiarHistorial(){if(!confirm('¿Limpiar todo el historial?'))return;movs=[];renderHist();toast('Historial limpiado.','warn');}
+
+// ══════════════════════════════════════════════════════
+//  QR
+// ══════════════════════════════════════════════════════
+function qrShow(){
+  const id=$('qrSel').value;
+  if(!id){$('qrView').style.display='none';$('qrEmpty').style.display='';return;}
+  const p=inv.find(x=>x.id===id); if(!p) return;
+  $('qrView').style.display=''; $('qrEmpty').style.display='none';
+  const box=$('qrBox'); box.innerHTML='';
+  new QRCode(box,{text:JSON.stringify({id:p.id,nombre:p.nombre,zona:p.zona,precio:p.precio,unidad:p.unidad,app:'BHG'}),
+                  width:160,height:160,colorDark:'#1a1a2e',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  $('qrNom').textContent=p.nombre;
+  $('qrInf').textContent=`${p.id} · ${p.zona||'—'} · ${money(p.precio)}/${p.unidad}`;
+}
+
+function verQRinv(idx){tab('qr',document.querySelectorAll('.tbtn')[4]);setTimeout(()=>{$('qrSel').value=inv[idx].id;qrShow();window.scrollTo({top:0,behavior:'smooth'});},60);}
+
+function qrDl(){
+  const c=document.querySelector('#qrBox canvas');
+  if(!c){toast('Genera el QR primero.','warn');return;}
+  const a=document.createElement('a');a.download=`BHG_QR_${$('qrSel').value}.png`;a.href=c.toDataURL();a.click();
+  toast('QR descargado.');
+}
+
+function qrPrint(){
+  const nom=$('qrNom').textContent, inf=$('qrInf').textContent;
+  const w=window.open('','_blank');
+  w.document.write(`<html><head><title>BHG QR</title><style>body{font-family:sans-serif;text-align:center;padding:40px}h2{font-size:26px;letter-spacing:8px;color:#1a56db}p{font-size:12px;color:#64748b;margin-top:10px}</style></head><body>
+    <h2>BHG</h2>${$('qrBox').innerHTML}<p><strong>${nom}</strong><br>${inf}</p>
+    <script>window.print();window.close();<\/script></body></html>`);
+  w.document.close();
+}
+
+function escaneoReg(){
+  const n=$('scN').value.trim(), cant=parseFloat($('scC').value)||0, tipo=$('scT').value;
+  const cos=parseFloat($('scCos').value)||0;
+  if(!n||!cant){toast('Completa nombre y cantidad.','error');return;}
+  let p=inv.find(x=>x.nombre.toLowerCase()===n.toLowerCase());
+  if(p){
+    const sAnt=p.stock;
+    if(tipo==='entrada'){p.stock+=cant;if(cos)p.precio=cos;movs.unshift({fecha:now(),tipo:'ENTRADA',producto:p.nombre,cant,costo:p.precio,ref:'QR',obs:'',stockAnt:sAnt,stockRes:p.stock,valor:cant*p.precio,unidad:p.unidad});}
+    else{if(cant>p.stock){toast('Stock insuficiente.','error');return;}p.stock-=cant;movs.unshift({fecha:now(),tipo:'SALIDA',producto:p.nombre,cant,costo:p.precio,ref:'QR',obs:'',stockAnt:sAnt,stockRes:p.stock,valor:cant*p.precio,unidad:p.unidad});}
+    toast(`✓ ${tipo.toUpperCase()} QR: ${cant} ${p.unidad} de "${p.nombre}"`);
+  } else {
+    inv.push({id:uid(),nombre:n,cat:'Otro',unidad:'u',stock:cant,precio:cos,stockMin:0,stockMax:0,zona:'General',provId:'',notas:'Vía QR'});
+    movs.unshift({fecha:now(),tipo:'ENTRADA',producto:n,cant,costo:cos,ref:'QR nuevo',obs:'',stockAnt:0,stockRes:cant,valor:cant*cos,unidad:'u'});
+    toast(`✓ Nuevo producto por QR: "${n}"`);
+  }
+  $('scN').value='';$('scC').value='';$('scCos').value='';render();
+}
+
+function qrMasivo(){
+  if(!inv.length){toast('No hay productos.','warn');return;}
+  const grid=$('qrMGrid'); grid.innerHTML='';
+  inv.forEach(p=>{
+    const d=document.createElement('div');
+    d.style.cssText='text-align:center;padding:12px;border:1px solid #e1e7ef;border-radius:8px;background:#fff';
+    d.innerHTML=`<div id="qmr_${p.id}"></div>
+      <div style="font-size:.72rem;font-weight:700;margin-top:6px;color:#1e293b">${p.nombre.substring(0,26)}</div>
+      <div style="font-size:.62rem;color:#94a3b8;font-family:monospace">${p.id} · ${p.zona||'—'}</div>`;
+    grid.appendChild(d);
+    setTimeout(()=>new QRCode(document.getElementById('qmr_'+p.id),{text:JSON.stringify({id:p.id,nombre:p.nombre,zona:p.zona,precio:p.precio,unidad:p.unidad,app:'BHG'}),width:110,height:110,colorDark:'#1a1a2e',colorLight:'#fff'}),80);
+  });
+  $('mQRM').classList.add('on');
+}
+
+function qrMasivoImprimir(){
+  const c=$('qrMGrid').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<html><head><title>BHG QR</title><style>body{font-family:sans-serif;padding:20px}h1{text-align:center;font-size:20px;letter-spacing:8px;color:#1a56db;margin-bottom:16px}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.i{text-align:center;padding:10px;border:1px solid #dde;border-radius:6px;page-break-inside:avoid}</style></head><body><h1>BHG · ETIQUETAS</h1><div class="g">${c}</div><script>window.print();window.close();<\/script></body></html>`);
+  w.document.close();
+}
+
+// ══════════════════════════════════════════════════════
+//  EXPORT EXCEL PROFESIONAL
+// ══════════════════════════════════════════════════════
+function exportExcel() {
+  if(!inv.length){toast('No hay datos.','warn');return;}
+  const wb = XLSX.utils.book_new();
+
+  // ── HOJA 1: INVENTARIO COMPLETO
+  const invData = [
+    ['BHG INVENTARIO – MAQUINARIA AGRÍCOLA','','','','','','','','','','',''],
+    [`Fecha de reporte: ${new Date().toLocaleDateString('es-BO',{year:'numeric',month:'long',day:'numeric'})}`,
+     '','','','','','','',`Total productos: ${inv.length}`,'',`Valor total: ${money(inv.reduce((s,p)=>s+p.stock*p.precio,0))}`,''],
+    [],
+    ['ID','PRODUCTO','CATEGORÍA','UNIDAD','STOCK ACTUAL','STOCK MÍN.','STOCK MÁX.',
+     'COSTO UNIT. ($)','VALOR TOTAL ($)','ZONA','PROVEEDOR','CELULAR PROVEEDOR','ESTADO','A PEDIR'],
+    ...inv.map(p=>{
+      const pv=provs.find(x=>x.id===p.provId);
+      return [
+        p.id, p.nombre, p.cat||'', p.unidad, p.stock, p.stockMin||0, p.stockMax||0,
+        p.precio, parseFloat((p.stock*p.precio).toFixed(2)), p.zona||'',
+        pv?pv.nombre:'', pv?pv.cel:'', estado(p).l, pedirCant(p)
+      ];
+    })
+  ];
+  const ws1 = XLSX.utils.aoa_to_sheet(invData);
+
+  // Anchos de columna
+  ws1['!cols']=[{wch:14},{wch:40},{wch:22},{wch:8},{wch:12},{wch:10},{wch:10},{wch:14},{wch:14},{wch:12},{wch:28},{wch:16},{wch:14},{wch:10}];
+
+  // Estilos básicos via cell merges
+  ws1['!merges']=[
+    {s:{r:0,c:0},e:{r:0,c:7}},
+    {s:{r:1,c:0},e:{r:1,c:7}},
+    {s:{r:1,c:8},e:{r:1,c:10}}
+  ];
+
+  XLSX.utils.book_append_sheet(wb, ws1, '📦 Inventario');
+
+  // ── HOJA 2: ZONA ROJA
+  const rojos = inv.filter(p=>['rojo','cero','bajo'].includes(estado(p).key));
+  const zonaRojaData=[
+    ['ALERTA – PRODUCTOS QUE REQUIEREN REPOSICIÓN','','','','',''],
+    [`Fecha: ${new Date().toLocaleDateString('es-BO')}`,'','','','',''],
+    [],
+    ['PRODUCTO','STOCK ACTUAL','STOCK MÍN.','A PEDIR','PROVEEDOR','CELULAR'],
+    ...rojos.map(p=>{
+      const pv=provs.find(x=>x.id===p.provId);
+      return [p.nombre, p.stock, p.stockMin||0, pedirCant(p), pv?pv.nombre:'SIN PROVEEDOR', pv?pv.cel:'—'];
+    })
+  ];
+  const ws2=XLSX.utils.aoa_to_sheet(zonaRojaData);
+  ws2['!cols']=[{wch:40},{wch:14},{wch:12},{wch:10},{wch:28},{wch:16}];
+  XLSX.utils.book_append_sheet(wb, ws2, '🔴 Zona Roja');
+
+  // ── HOJA 3: HISTORIAL
+  if(movs.length){
+    const histData=[
+      ['HISTORIAL DE MOVIMIENTOS – BHG','','','','','',''],
+      [],
+      ['FECHA','TIPO','PRODUCTO','CANT.','UNIDAD','STOCK ANT.','STOCK RESULT.','VALOR MOV. ($)','REFERENCIA / ORDEN'],
+      ...movs.map(m=>[m.fecha, m.tipo, m.producto, m.cant, m.unidad||'u', m.stockAnt, m.stockRes,
+                      parseFloat(m.valor.toFixed(2)), m.ref||m.obs||''])
+    ];
+    const ws3=XLSX.utils.aoa_to_sheet(histData);
+    ws3['!cols']=[{wch:18},{wch:10},{wch:40},{wch:8},{wch:7},{wch:11},{wch:13},{wch:14},{wch:22}];
+    XLSX.utils.book_append_sheet(wb, ws3, '📋 Historial');
+  }
+
+  // ── HOJA 4: PROVEEDORES
+  if(provs.length){
+    const provData=[
+      ['PROVEEDORES – BHG MAQUINARIA AGRÍCOLA','','','','',''],
+      [],
+      ['PROVEEDOR','CELULAR / WHATSAPP','TELÉFONO','CORREO','CIUDAD','MATERIALES','NOTAS'],
+      ...provs.map(pv=>[pv.nombre,pv.cel,pv.tel||'',pv.email||'',pv.ciudad||'',pv.materiales||'',pv.notas||''])
+    ];
+    const ws4=XLSX.utils.aoa_to_sheet(provData);
+    ws4['!cols']=[{wch:30},{wch:16},{wch:14},{wch:26},{wch:18},{wch:30},{wch:24}];
+    XLSX.utils.book_append_sheet(wb, ws4, '🚚 Proveedores');
+  }
+
+  // ── HOJA 5: RESUMEN EJECUTIVO
+  const totalVal=inv.reduce((s,p)=>s+p.stock*p.precio,0);
+  const porCat={};
+  inv.forEach(p=>{const c=p.cat||'Otro';if(!porCat[c])porCat[c]={cant:0,val:0};porCat[c].cant++;porCat[c].val+=p.stock*p.precio;});
+  const resData=[
+    ['RESUMEN EJECUTIVO – INVENTARIO BHG',''],
+    [`Generado: ${new Date().toLocaleString('es-BO')}`,''],
+    [],
+    ['MÉTRICAS GENERALES',''],
+    ['Total de productos registrados', inv.length],
+    ['Valor total del inventario ($)', parseFloat(totalVal.toFixed(2))],
+    ['Productos OK', inv.filter(p=>estado(p).key==='ok').length],
+    ['Productos con stock bajo', inv.filter(p=>estado(p).key==='bajo').length],
+    ['Productos en ZONA ROJA', inv.filter(p=>estado(p).key==='rojo').length],
+    ['Productos SIN STOCK', inv.filter(p=>estado(p).key==='cero').length],
+    ['Total movimientos registrados', movs.length],
+    ['Total entradas', movs.filter(m=>m.tipo==='ENTRADA').length],
+    ['Total salidas', movs.filter(m=>m.tipo==='SALIDA').length],
+    [],
+    ['POR CATEGORÍA','Productos','Valor ($)'],
+    ...Object.entries(porCat).map(([c,d])=>[c,d.cant,parseFloat(d.val.toFixed(2))])
+  ];
+  const ws5=XLSX.utils.aoa_to_sheet(resData);
+  ws5['!cols']=[{wch:40},{wch:15},{wch:15}];
+  XLSX.utils.book_append_sheet(wb, ws5, '📊 Resumen');
+
+  const fecha=new Date().toLocaleDateString('es-BO').replace(/\//g,'-');
+  XLSX.writeFile(wb,`BHG_Inventario_${fecha}.xlsx`);
+  toast('✓ Excel exportado con 5 hojas profesionales.');
+}
+
+// ══════════════════════════════════════════════════════
+//  EXPORT PDF
+// ══════════════════════════════════════════════════════
+function exportPDF(){
+  if(!inv.length){toast('No hay datos.','warn');return;}
+  const total=inv.reduce((s,p)=>s+p.stock*p.precio,0);
+  const rojos=inv.filter(p=>['rojo','cero'].includes(estado(p).key));
+  const w=window.open('','_blank');
+  w.document.write(`<html><head><title>BHG Reporte</title>
+  <style>
+    *{box-sizing:border-box}body{font-family:'Segoe UI',sans-serif;font-size:12px;padding:28px 32px;color:#1e293b}
+    h1{font-size:28px;font-weight:900;letter-spacing:6px;color:#1a56db;margin:0;display:inline}
+    .sub{font-size:10px;letter-spacing:2px;color:#94a3b8;text-transform:uppercase}
+    .header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:3px solid #1a56db;margin-bottom:20px}
+    h2{font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#334155;margin:20px 0 8px}
+    table{width:100%;border-collapse:collapse;margin-bottom:20px}
+    th{background:#1a56db;color:#fff;padding:7px 9px;font-size:10px;letter-spacing:1px;text-align:left;font-weight:700}
+    td{padding:6px 9px;border-bottom:1px solid #e1e7ef;font-size:11px}
+    tr:nth-child(even){background:#f8fafc}
+    .rojo{background:#fef2f2!important;color:#dc2626;font-weight:700}
+    .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+    .kpi{background:#f8fafc;border:1px solid #e1e7ef;border-radius:8px;padding:10px 12px;text-align:center}
+    .kpi .v{font-size:22px;font-weight:900;font-family:monospace}
+    .kpi .l{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#94a3b8;margin-top:2px}
+    .footer{margin-top:16px;font-size:9px;color:#94a3b8;border-top:1px solid #e1e7ef;padding-top:10px;display:flex;justify-content:space-between}
+  </style></head><body>
+  <div class="header">
+    <div><h1>BHG</h1><div class="sub" style="margin-top:2px">Inventario · Maquinaria Agrícola</div></div>
+    <div style="text-align:right;font-size:10px;color:#64748b">
+      Reporte generado<br><strong>${new Date().toLocaleString('es-BO')}</strong>
+    </div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="v" style="color:#1a56db">${inv.length}</div><div class="l">Productos</div></div>
+    <div class="kpi"><div class="v" style="color:#059669;font-size:16px">$${total.toFixed(2)}</div><div class="l">Valor Total</div></div>
+    <div class="kpi"><div class="v" style="color:#b45309">${inv.filter(p=>estado(p).key==='bajo').length}</div><div class="l">Stock Bajo</div></div>
+    <div class="kpi"><div class="v" style="color:#dc2626">${inv.filter(p=>estado(p).key==='rojo').length}</div><div class="l">Zona Roja</div></div>
+    <div class="kpi"><div class="v" style="color:#334155">${inv.filter(p=>estado(p).key==='cero').length}</div><div class="l">Sin Stock</div></div>
+  </div>
+  ${rojos.length?`<h2>⛔ Productos en Zona Roja / Sin Stock</h2>
+  <table><thead><tr><th>Producto</th><th>Stock</th><th>Mínimo</th><th>A Pedir</th><th>Proveedor</th><th>Celular</th></tr></thead>
+  <tbody>${rojos.map(p=>{const pv=provs.find(x=>x.id===p.provId);return`<tr class="rojo"><td>${p.nombre}</td><td>${p.stock} ${p.unidad}</td><td>${p.stockMin||'—'}</td><td>+${pedirCant(p)}</td><td>${pv?pv.nombre:'—'}</td><td>${pv?pv.cel:'—'}</td></tr>`;}).join('')}</tbody></table>`:''}
+  <h2>Inventario Completo</h2>
+  <table><thead><tr><th>Producto</th><th>Categoría</th><th>Stock</th><th>Zona</th><th>Costo</th><th>Valor Total</th><th>Estado</th></tr></thead>
+  <tbody>${inv.map(p=>`<tr><td>${p.nombre}</td><td>${p.cat||'—'}</td><td>${p.stock} ${p.unidad}</td><td>${p.zona||'—'}</td><td>$${p.precio.toFixed(2)}</td><td>$${(p.stock*p.precio).toFixed(2)}</td><td>${estado(p).l}</td></tr>`).join('')}</tbody></table>
+  <div class="footer"><span>BHG · Sistema de Gestión de Inventario · Maquinaria Agrícola</span><span>Total: $${total.toFixed(2)}</span></div>
+  <script>window.print();window.close();<\/script></body></html>`);
+  w.document.close(); toast('Generando PDF...');
+}
+
+// ══════════════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════════════
+function tab(name, btn) {
+  document.querySelectorAll('.tc').forEach(t=>t.classList.add('hidden'));
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));
+  $('tab-'+name).classList.remove('hidden');
+  if(btn) btn.classList.add('on');
+  if(name==='pred')   renderPred();
+  if(name==='hist')   renderHist();
+  if(name==='prov')   renderProvs();
+  if(name==='qr')     sels();
+  if(name==='mov')    { sels(); $('prevEntrada').style.display='none'; $('prevSalida').style.display='none'; }
+}
+
+// ══════════════════════════════════════════════════════
+//  RELOJ
+// ══════════════════════════════════════════════════════
+setInterval(()=>{const e=$('clock');if(e)e.textContent=new Date().toLocaleString('es-BO',{hour12:false});},1000);
+
+// ══════════════════════════════════════════════════════
+//  URL PARAMS (QR SCAN MÓVIL)
+// ══════════════════════════════════════════════════════
+(function(){
+  const p=new URLSearchParams(window.location.search);
+  if(!p.has('qr'))return;
+  tab('qr',document.querySelectorAll('.tbtn')[4]);
+  const prod=inv.find(x=>x.id===p.get('qr'));
+  if(prod){$('scN').value=prod.nombre;toast('Producto detectado por QR: '+prod.nombre,'info');}
+  if(p.has('qty')) $('scC').value=p.get('qty');
+  if(p.has('tipo')) $('scT').value=p.get('tipo');
+})();
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
